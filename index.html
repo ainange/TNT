@@ -1,0 +1,76 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>同仁堂物料看板 | Ainange999</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 p-6">
+    <div class="max-w-7xl mx-auto">
+        <header class="mb-8">
+            <h1 class="text-3xl font-bold text-slate-800">📊 同仁堂物料来料智能看板</h1>
+        </header>
+
+        <input type="text" id="searchInput" placeholder="🔍 检索品名、批号、备注..." 
+               class="w-full mb-6 p-4 rounded-xl border border-slate-300 shadow-sm focus:ring-2 focus:ring-blue-500 outline-none">
+
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-slate-200">
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-slate-800 text-white">
+                        <tr>
+                            <th class="p-4">日期</th>
+                            <th class="p-4">品名</th>
+                            <th class="p-4">批号</th>
+                            <th class="p-4 text-right">重量(kg)</th>
+                            <th class="p-4">精油种类</th>
+                            <th class="p-4">精油用量</th>
+                            <th class="p-4">备注</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody" class="divide-y divide-slate-100">
+                        <tr><td colspan="7" class="p-10 text-center text-slate-400">正在与 Google Cloud 同步数据...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 【配置区】：请替换为您自己的真实密钥和ID
+        const API_KEY = "AIzaSyAYQ2j2ZaBBAC7nSE9Ywf2BdNEPJWt_YEA";
+        const SHEET_ID = "13yAnzXXkQiTouGOZgImVPGEPu7ATWrhp"; 
+        const RANGE = "Sheet1!A4:G2000"; // 对应您的实际数据范围
+
+        async function init() {
+            try {
+                const url = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${RANGE}?key=${API_KEY}`;
+                const response = await fetch(url);
+                const data = await response.json();
+                render(data.values);
+            } catch (e) {
+                document.getElementById('tableBody').innerHTML = "<tr><td colspan='7" class='p-10 text-center text-red-500'>同步失败，请检查API密钥或表格权限</td></tr>";
+            }
+        }
+
+        function render(rows) {
+            const body = document.getElementById('tableBody');
+            body.innerHTML = rows.map(r => `
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="p-4">${r[0] || ''}</td> <td class="p-4 font-semibold text-slate-800">${r[1] || ''}</td> <td class="p-4">${r[2] || ''}</td> <td class="p-4 text-right font-mono">${r[3] || ''}</td> <td class="p-4">${r[4] || ''}</td> <td class="p-4">${r[5] || ''}</td> <td class="p-4 text-slate-500">${r[6] || ''}</td> </tr>
+            `).join('');
+        }
+
+        // 检索功能
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const q = e.target.value.toLowerCase();
+            document.querySelectorAll('#tableBody tr').forEach(tr => {
+                tr.style.display = tr.innerText.toLowerCase().includes(q) ? '' : 'none';
+            });
+        });
+
+        init();
+    </script>
+</body>
+</html>
